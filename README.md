@@ -36,6 +36,7 @@ REX-Research-Addons/
 
 - Python 3.10+
 - See `main.py` for package requirements
+- R
 
 ### Setup
 
