@@ -19,9 +19,16 @@ import scanpy as sc
 #Preprocessing and clustering 3k PBMCs (legacy workflow)
 # Scanpy would allow to reproduce most of Seurat’s guided clustering tutorial [Satija et al., 2015].
 #The data consist of 3k PBMCs from a Healthy Donor and are freely available from 10x Genomics
-sc.settings.verbosity = 3  # verbosity: errors (0), warnings (1), info (2), hints (3)
-sc.set_figure_params(dpi=80, facecolor="white")
-sc.logging.print_header()
+sc.settings.verbosity = 0  # verbosity: errors (0), warnings (1), info (2), hints (3) show the most info
+sc.set_figure_params(dpi=80, facecolor="white") #plot settings
+sc.logging.print_header() #prints the Scanpy / AnnData versions you're running
 results_file = "write/pbmc3k.h5ad"  # the file that will store the analysis results
 
+adata = sc.read_10x_mtx(
+    "data/filtered_gene_bc_matrices/hg19/",  # the directory with the `.mtx` file
+    var_names="gene_symbols",  # use gene symbols for the variable names (variables-axis index)
+    cache=True,  # write a cache file for faster subsequent reading
+)
+
+print(adata)
 #December 7: Look at this tutorial: https://scanpy.scverse.org/en/1.11.x/tutorials/basics/clustering-2017.html
