@@ -30,5 +30,24 @@ adata = sc.read_10x_mtx(
     cache=True,  # write a cache file for faster subsequent reading
 )
 
-print(adata)
+# print(adata)
 #December 7: Look at this tutorial: https://scanpy.scverse.org/en/1.11.x/tutorials/basics/clustering-2017.html
+#Note to read documentation on annedata
+adata.var_names_make_unique()
+
+#-------------------------------------------------------- Preprocessing -------------------------------------------------------- 
+# Show those genes that yield the highest fraction of counts in each single cell, across all cells.
+# sc.pl.highest_expr_genes(adata, n_top = 30) # n_top = how many genes you could show, you could go for max genes
+
+#basic filtering:
+sc.pp.filter_cells(adata, min_genes=200)  # this does nothing, in this specific case
+sc.pp.filter_genes(adata, min_cells=3)
+print(adata)
+
+'''
+Cells stayed at 2,700. That is the filter_cells(min_genes=200) line doing nothing, exactly like the tutorial comment says. 
+Every cell already had at least 200 genes detected, so no cell was removed.
+Genes dropped from 32,738 to 13,714. That is filter_genes(min_cells=3) removing 19,024 genes that were detected in fewer than 3 cells.
+Those genes are too rare to help separate cell types.
+Also gained two columns. obs: 'n_genes' is how many genes were detected in each cell. var: 'n_cells' is how many cells each gene was detected in.
+'''
