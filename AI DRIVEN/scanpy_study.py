@@ -51,3 +51,38 @@ Genes dropped from 32,738 to 13,714. That is filter_genes(min_cells=3) removing 
 Those genes are too rare to help separate cell types.
 Also gained two columns. obs: 'n_genes' is how many genes were detected in each cell. var: 'n_cells' is how many cells each gene was detected in.
 '''
+# pp.calculate_qc_metrics
+
+# annotate the group of mitochondrial genes as "mt"
+adata.var["mt"] = adata.var_names.str.startswith("MT-")
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], percent_top=None, log1p=False, inplace=True)
+
+sc.pl.violin(
+    adata,
+    ["n_genes_by_counts", "total_counts", "pct_counts_mt"],
+    jitter=0.4,
+    multi_panel=True,
+)
+
+'''
+The vertical axis is the value. Each black dot is one cell. The blue shape is the distribution. Where the blue shape is wide, many cells have that value. Where it is thin, few cells have that value. 
+It is mirrored on both sides just for looks, which is why it resembles a violin. 
+
+n_genes_by_counts is genes detected per cell. Most cells sit around 700 to 900 genes, where the violin is widest.
+ A thin tail stretches up past 2,500 genes. Those high cells may be doublets, meaning two cells captured together.
+
+total_counts is total counts per cell. Most cells sit around 2,000 counts.
+ A thin tail stretches up to about 16,000. Again, very high cells are suspicious.
+
+pct_counts_mt is mitochondrial percentage. Most cells sit around 1% to 3%.
+ A thin tail goes above 5%, up past 20%. Those are the likely damaged cells from the Lun quote.
+
+So the plot's job is choosing cutoffs. You keep the fat normal body of each violin. You cut the thin bad tails.
+ Next step in the tutorial does exactly that: keep 200 to 2,500 genes, and mitochondrial percentage below 5.
+'''
+
+# Remove cells that have too many mitochondrial genes expressed or too many total counts:
+fig, axs = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+sc.pl.scatter(adata, x="total_counts", y="pct_counts_mt", show=False, ax=axs[0])
+sc.pl.scatter(adata, x="total_counts", y="n_genes_by_counts", show=False, ax=axs[1])
+
